@@ -124,7 +124,7 @@ export function Page({ children }: { children: ReactNode }) {
   return <main id="main" className="max-w-[960px] space-y-16 px-6 pt-12 pb-16 md:space-y-20 md:pt-16 lg:px-14">{children}</main>;
 }
 
-export function Hero(p: { label: string; title: string; text: string; cta: ReactNode; link: ReactNode; caption?: string }) {
+export function Hero(p: { label: string; title: string; text: string; cta: ReactNode; link: ReactNode }) {
   return (
     <section className="space-y-8">
       <div className="max-w-[640px] space-y-5">
@@ -136,17 +136,28 @@ export function Hero(p: { label: string; title: string; text: string; cta: React
           {p.link}
         </div>
       </div>
+      <PhotoPlaceholder />
     </section>
   );
 }
 
-export function PhotoPlaceholder({ caption }: { caption: string }) {
+type PhotoPlaceholderProps = { src?: never; alt?: string } | { src: string; alt: string };
+
+export function PhotoPlaceholder({ src, alt }: PhotoPlaceholderProps) {
   return (
-    <figure className="photo-placeholder relative aspect-[16/9] overflow-hidden rounded-[1.5rem]">
-      <span aria-hidden className="absolute -top-10 -right-10 size-36 rounded-full bg-primary/80 md:size-48" />
-      <figcaption className="absolute bottom-4 left-5 text-sm text-clay-foreground">{caption}</figcaption>
+    <figure className="photo-placeholder relative aspect-[16/9] w-full overflow-hidden rounded-[1.5rem]"
+      {...(src ? {} : { role: "img", "aria-label": "Photo to be added" })}>
+      {src ? (
+        <img src={src} alt={alt} loading="lazy" className="absolute inset-0 size-full rounded-[1.5rem] object-cover" />
+      ) : (
+        <span aria-hidden className="absolute -top-10 -right-10 size-36 rounded-full bg-primary/80 md:size-48" />
+      )}
     </figure>
   );
+}
+
+export function PortraitPlaceholder() {
+  return <div className="photo-placeholder size-28 shrink-0 rounded-full" role="img" aria-label="Photo to be added" />;
 }
 
 export const PrimaryButton = ({ href, children, external }: { href: string; children: ReactNode; external?: boolean }) => (
@@ -255,6 +266,7 @@ export const Note = ({ children }: { children: ReactNode }) => (
 export function Teacher({ bio }: { bio: string }) {
   return (
     <section className="flex flex-col gap-6 sm:flex-row sm:items-start">
+      <PortraitPlaceholder />
       <div className="space-y-2">
         <h2 className="text-[28px]">Azhakeswari</h2>
         <p className="label text-muted-foreground">Yoga and sound meditation teacher · 6 years of experience</p>

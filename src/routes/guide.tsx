@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Page, Section, Note, PrimaryButton, Footer, FooterButton, meta } from "@/components/site";
+import { Page, Section, Note, PortraitPlaceholder, PrimaryButton, Footer, FooterButton, meta } from "@/components/site";
 import { telLink, waLink } from "@/config";
 
 export const Route = createFileRoute("/guide")({
@@ -11,11 +11,14 @@ function Guide() {
   const consultationLink = waLink("Hi! I'd like a one-on-one consultation.");
   return (<>
     <Page>
-      <section className="max-w-[640px] space-y-4">
-        <p className="label text-primary">Your guide</p>
-        <h1 className="text-[34px] md:text-[52px]">Hi, I'm Azhakeswari</h1>
-        <p className="label text-muted-foreground">Yoga and sound meditation teacher · 6 years of experience</p>
-        <p className="max-w-[60ch]">I came to yoga when work stress was taking over my days. Slowly, my focus sharpened, my sleep deepened, and I felt calmer in my own skin. Now I teach small, friendly classes where you only have to show up.</p>
+      <section className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <PortraitPlaceholder />
+        <div className="min-w-0 max-w-[640px] space-y-4">
+          <p className="label text-primary">Your guide</p>
+          <h1 className="text-[34px] md:text-[52px]">Hi, I'm Azhakeswari</h1>
+          <p className="label text-muted-foreground">Yoga and sound meditation teacher · 6 years of experience</p>
+          <p className="max-w-[60ch]">I came to yoga when work stress was taking over my days. Slowly, my focus sharpened, my sleep deepened, and I felt calmer in my own skin. Now I teach small, friendly classes where you only have to show up.</p>
+        </div>
       </section>
       <Section title="Let's talk, one on one" intro="I'll understand you first. Then we'll find the class that fits.">
         <Note>

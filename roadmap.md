@@ -1,3 +1,7 @@
+## Restore photo spaces
+- [x] Restore caption-free hero and portrait spaces and optional real-image support
+- [x] Verify existing tests and six pages at 1280px and 390px
+
 - [ ] Yatra page content (waiting on user)
 - [ ] Real WhatsApp number (waiting on user)
 ## Copy, layout and navigation fixes
