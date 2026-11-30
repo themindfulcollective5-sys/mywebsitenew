@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { STUDIO_NAME, waLink } from "@/config";
@@ -14,7 +14,7 @@ const tabs = [
 
 const linkCls = "text-sm text-olive underline decoration-hairline underline-offset-4 hover:decoration-primary";
 
-export function SiteHeader() {
+function useAuthLinks() {
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -37,46 +37,91 @@ export function SiteHeader() {
     await supabase.auth.signOut();
     navigate({ to: "/", replace: true });
   };
+  return { userId, isAdmin, signOut };
+}
 
+const focusCls = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
+function TabLinks() {
   return (
-    <header className="border-b border-hairline">
-      <div className="mx-auto flex max-w-[860px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 md:flex-nowrap">
-        <Link to="/" className="font-serif text-xl text-olive">{STUDIO_NAME}</Link>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 md:order-3 md:flex-nowrap">
-          {userId ? (
-            <>
-              <Link to="/my-classes" className={linkCls}>My classes</Link>
-              {isAdmin && <Link to="/admin" className={linkCls}>Admin</Link>}
-              <button type="button" onClick={signOut} className={linkCls}>Sign out</button>
-            </>
-          ) : (
-            <Link to="/auth" className={linkCls}>Sign in</Link>
-          )}
-          <a href={waLink("Hello! I'd like to know more.")} target="_blank" rel="noreferrer"
-            className="pill border border-primary px-4 py-2 text-sm text-primary hover:bg-primary hover:text-primary-foreground">
-            Message us
-          </a>
-        </div>
-        <nav aria-label="Main" className="-mx-5 w-[calc(100%+2.5rem)] overflow-x-auto px-5 md:order-2 md:mx-0 md:w-auto md:px-0">
-          <ul className="flex gap-5 whitespace-nowrap text-[0.9375rem]">
-            {tabs.map((t) => (
-              <li key={t.to}>
-                <Link to={t.to} activeOptions={{ exact: true }}
-                  className="block border-b border-transparent py-1 text-muted-foreground hover:text-foreground"
-                  activeProps={{ className: "!border-primary !text-foreground" }}>
-                  {t.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+    <ul className="space-y-1">
+      {tabs.map((t) => (
+        <li key={t.to}>
+          <Link to={t.to} activeOptions={{ exact: true }}
+            className={`block rounded-r-xl border-l-[3px] border-transparent px-4 py-2.5 text-[0.9375rem] text-muted-foreground hover:bg-clay/40 hover:text-foreground ${focusCls}`}
+            activeProps={{ className: "!border-primary !bg-clay !text-foreground" }}>
+            {t.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AccountLinks({ auth }: { auth: ReturnType<typeof useAuthLinks> }) {
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col items-start gap-3">
+        {auth.userId ? (
+          <>
+            <Link to="/my-classes" className={`${linkCls} ${focusCls}`}>My classes</Link>
+            {auth.isAdmin && <Link to="/admin" className={`${linkCls} ${focusCls}`}>Admin</Link>}
+            <button type="button" onClick={auth.signOut} className={`${linkCls} ${focusCls}`}>Sign out</button>
+          </>
+        ) : (
+          <Link to="/auth" className={`${linkCls} ${focusCls}`}>Sign in</Link>
+        )}
       </div>
+      <a href={waLink("Hello! I'd like to know more.")} target="_blank" rel="noreferrer"
+        className={`pill inline-block border border-primary px-4 py-2 text-sm text-primary hover:bg-primary hover:text-primary-foreground ${focusCls}`}>
+        Message us
+      </a>
+    </div>
+  );
+}
+
+export function SiteSidebar() {
+  const auth = useAuthLinks();
+  return (
+    <nav aria-label="Main" className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-hairline p-8 lg:flex">
+      <Link to="/" className={`mb-8 block whitespace-nowrap font-serif text-[15px] tracking-tight text-olive ${focusCls}`}>{STUDIO_NAME}</Link>
+      <div className="-ml-8"><TabLinks /></div>
+      <div className="flex-1" />
+      <AccountLinks auth={auth} />
+    </nav>
+  );
+}
+
+export function MobileBar() {
+  const auth = useAuthLinks();
+  const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  return (
+    <header className="border-b border-hairline lg:hidden">
+      <div className="flex items-center justify-between gap-4 px-6 py-4">
+        <Link to="/" className={`min-w-0 truncate font-serif text-xl text-olive ${focusCls}`}>{STUDIO_NAME}</Link>
+        <button type="button" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((o) => !o)}
+          className={`pill shrink-0 border border-hairline px-4 py-2 text-sm text-foreground hover:border-olive ${focusCls}`}>
+          Menu
+        </button>
+      </div>
+      <nav id="mobile-menu" aria-label="Main" hidden={!open} className="space-y-6 border-t border-hairline px-6 pt-4 pb-8">
+        <div className="-ml-6"><TabLinks /></div>
+        <AccountLinks auth={auth} />
+      </nav>
     </header>
   );
 }
 
 export function Page({ children }: { children: ReactNode }) {
-  return <main className="mx-auto max-w-[860px] space-y-16 px-5 pt-12 pb-16 md:space-y-20 md:pt-16">{children}</main>;
+  return <main id="main" className="max-w-[960px] space-y-16 px-6 pt-12 pb-16 md:space-y-20 md:pt-16 lg:px-14">{children}</main>;
 }
 
 export function Hero(p: { label: string; title: string; text: string; cta: ReactNode; link: ReactNode; caption?: string }) {
@@ -222,7 +267,7 @@ export function Teacher({ bio }: { bio: string }) {
 export function Footer(p: { title: string; text: string; action: ReactNode }) {
   return (
     <footer className="bg-footer text-footer-foreground">
-      <div className="mx-auto max-w-[860px] space-y-5 px-5 py-16">
+      <div className="max-w-[960px] space-y-5 px-6 py-16 lg:px-14">
         <h2 className="max-w-[20ch] text-[30px] !text-footer-foreground md:text-[40px]">{p.title}</h2>
         <p className="max-w-[60ch] opacity-85">{p.text}</p>
         <div className="pt-2">{p.action}</div>

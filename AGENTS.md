@@ -36,3 +36,4 @@ use the editor.
 - WhatsApp sending lives in `src/lib/whatsapp.server.ts` and stays off until a provider key is added.
 - Classes uses a local row renderer for schedule accents; keep shared List unchanged so other pages retain their presentation.
 - The guide lives at `/guide` and reuses shared teacher and contact components to keep its presentation consistent with the studio.
+- Main navigation is a left sidebar on lg+ and a Menu-button panel below lg (src/components/site.tsx), rendered in __root.tsx beside a min-w-0 content column so wide content never scrolls the page.

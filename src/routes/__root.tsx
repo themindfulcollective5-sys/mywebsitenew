@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SiteHeader } from "../components/site";
+import { SiteSidebar, MobileBar } from "../components/site";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -139,8 +139,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SiteHeader />
-      <Outlet />
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-background focus:px-4 focus:py-2">Skip to content</a>
+      <div className="flex min-h-screen w-full">
+        <SiteSidebar />
+        <div className="flex min-w-0 flex-1 flex-col overflow-x-auto">
+          <MobileBar />
+          <Outlet />
+        </div>
+      </div>
     </QueryClientProvider>
   );
 }
